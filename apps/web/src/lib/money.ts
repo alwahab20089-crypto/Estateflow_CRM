@@ -17,7 +17,8 @@ export function formatMinor(minor: number, currency: string, compact = false) {
     style: 'currency',
     currency,
     notation: compact ? 'compact' : 'standard',
-    maximumFractionDigits: compact ? 1 : exponent(currency),
+    // Compact amounts read "$100K" and "$1.5M". The explicit minimum keeps newer ICU versions from printing "$100.0K".
+    ...(compact ? { minimumFractionDigits: 0, maximumFractionDigits: 1 } : { maximumFractionDigits: exponent(currency) }),
   }).format(fromMinorUnits(minor, currency));
 }
 
