@@ -1,4 +1,3 @@
-
 import type { Types } from 'mongoose';
 import { AppError } from '../../utils/app-error';
 import type { RequestMeta } from '../../utils/request-meta';
@@ -34,19 +33,9 @@ const can = (t: TenantContext, permission: string) => t.permissions.includes(per
 const canSeeAll = (t: TenantContext) => can(t, 'contacts:read_all');
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-async function measure<T>(
-  label: string,
-  fn: () => Promise<T>,
-): Promise<T> {
-  const start = performance.now();
-
-  try {
-    return await fn();
-  } finally {
-    console.log(
-      `[CONTACT TIMING] ${label}: ${(performance.now() - start).toFixed(0)}ms`,
-    );
-  }
+/** Pass-through kept for call-site stability; the temporary timing output was removed. */
+async function measure<T>(_label: string, fn: () => Promise<T>): Promise<T> {
+  return fn();
 }
 
 /** Every contact query starts from the verified tenant id. Agents without contacts:read_all only see their own. */

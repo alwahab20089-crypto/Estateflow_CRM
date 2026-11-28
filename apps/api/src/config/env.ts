@@ -49,6 +49,15 @@ const schema = z
 
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
+    /**
+     * Send the refresh cookie with the Secure flag. When unset it follows FRONTEND_URL: Secure only if every
+     * origin is https. Browsers drop Secure cookies on plain-http origins (except localhost), which would break
+     * sign-in for an install that is not behind HTTPS yet.
+     */
+    COOKIE_SECURE: optionalString.pipe(z.enum(['true', 'false']).optional()).transform((v) =>
+      v === undefined ? undefined : v === 'true',
+    ),
+
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
 
     LOGIN_FAILURE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
@@ -86,6 +95,23 @@ const schema = z
   .refine((v) => v.JWT_ACCESS_SECRET !== v.JWT_REFRESH_SECRET, {
     message: 'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different',
     path: ['JWT_REFRESH_SECRET'],
+  })
+  .superRefine((v, ctx) => {
+    // Production refuses obviously weak or copied-from-the-example secrets. Values are never echoed.
+    if (v.NODE_ENV !== 'production') return;
+
+    for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'] as const) {
+      const value = v[name];
+      const weak = new Set(value).size < 12 || /^(change|replace|your|example|test|secret|password)/i.test(value);
+
+      if (weak) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'looks like a placeholder or a low-entropy value; generate a random one (see .env.production.example)',
+        });
+      }
+    }
   })
   .superRefine((v, ctx) => {
     if (!v.LICENSE_PUBLIC_KEY) return;

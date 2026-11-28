@@ -84,7 +84,8 @@ describe('headers and CORS', () => {
   it('reports health without internals', async () => {
     const res = await request(app).get(`${API}/health`);
     expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ status: 'ok', database: 'connected', environment: 'test' });
+    expect(res.body.data).toMatchObject({ status: 'ok', database: 'connected' });
+    expect(res.body.data).not.toHaveProperty('environment');
     expect(JSON.stringify(res.body)).not.toMatch(/mongodb:\/\//);
   });
 

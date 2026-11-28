@@ -1,12 +1,17 @@
 import type { CookieOptions, Response } from 'express';
-import { env, isProduction } from '../config/env';
+import { env } from '../config/env';
 import { REFRESH_TTL_MS } from './token';
 
 export const REFRESH_COOKIE = 'ef_rt';
 
+const allOriginsHttps = env.FRONTEND_URL.split(',').every((s) => new URL(s.trim()).protocol === 'https:');
+
+/** Explicit COOKIE_SECURE wins; otherwise Secure exactly when the app is served over HTTPS. */
+export const cookieSecure = env.COOKIE_SECURE ?? allOriginsHttps;
+
 const baseOptions: CookieOptions = {
   httpOnly: true,
-  secure: isProduction,
+  secure: cookieSecure,
   sameSite: 'strict',
   path: '/api/v1/auth',
   ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),

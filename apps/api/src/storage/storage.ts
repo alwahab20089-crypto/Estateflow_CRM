@@ -21,6 +21,8 @@ class LocalDiskStorage implements StorageProvider {
   }
 
   async put(key: string, data: Buffer): Promise<StoredFile> {
+    // Defense in depth: /uploads is public, so only image files may ever be written here.
+    if (!/\.(jpg|jpeg|png|webp)$/i.test(key)) throw new Error('Invalid storage key');
     const full = this.resolve(key);
     await mkdir(path.dirname(full), { recursive: true });
     await writeFile(full, data, { flag: 'wx' }); // never overwrite

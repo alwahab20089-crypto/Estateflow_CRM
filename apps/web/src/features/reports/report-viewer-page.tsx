@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMembers } from '@/features/leads/use-leads';
-import { useFeature } from '@/features/license/use-license';
 import { useTimezone } from '@/hooks/use-timezone';
 import { formatDateTimeTz } from '@/lib/datetime';
 import { errorMessage } from '@/lib/errors';
@@ -53,8 +52,8 @@ function Viewer({ def }: { def: ReportDefinition }) {
 
   const [exporting, setExporting] = useState(false);
 
-  const csvFeature = useFeature('csvExport');
-  const canExport = def.canExport && can('reports:export') && csvFeature.allowed;
+  // CSV export is never license-gated: customers can always retrieve their own data.
+  const canExport = def.canExport && can('reports:export');
 
   const onSort = (col: ReportColumn) => {
     const cur = q.data?.meta.sort;

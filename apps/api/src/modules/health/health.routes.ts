@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { isDatabaseHealthy } from '../../config/database';
-import { env } from '../../config/env';
 import { asyncHandler } from '../../utils/async-handler';
 
 export const healthRouter = Router();
@@ -15,7 +14,6 @@ healthRouter.get(
       data: {
         status: databaseUp ? 'ok' : 'degraded',
         database: databaseUp ? 'connected' : 'disconnected',
-        environment: env.NODE_ENV,
         timestamp: new Date().toISOString(),
       },
       meta: {},

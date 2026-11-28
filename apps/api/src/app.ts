@@ -7,6 +7,7 @@ import helmet from 'helmet';
 
 import { corsOptions } from './config/cors';
 import { env } from './config/env';
+import { AppError } from './utils/app-error';
 import { errorHandler } from './middleware/error-handler';
 import { notFound } from './middleware/not-found';
 import type { RateLimitOptions } from './middleware/rate-limit';
@@ -15,6 +16,8 @@ import { createApiRouter } from './routes';
 import { LOCAL_UPLOAD_ROOT } from './storage/storage';
 
 export type AppOptions = RateLimitOptions;
+
+const PUBLIC_UPLOAD_FILE = /\.(jpe?g|png|webp)$/i;
 
 export function createApp(options: AppOptions = {}) {
   const app = express();
@@ -26,14 +29,21 @@ export function createApp(options: AppOptions = {}) {
   app.use(helmet());
   app.use(cors(corsOptions));
 
-    app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '100kb' }));
 
   app.use(cookieParser());
+
+  // Public, read-only image files only. Anything else (documents, scripts, directories) is a 404 even if it
+  // somehow ended up on disk. Private documents must never be stored under this directory.
+  app.use('/uploads', (req, _res, next) =>
+    PUBLIC_UPLOAD_FILE.test(req.path) ? next() : next(AppError.notFound('Not found')),
+  );
 
   app.use(
     '/uploads',
     express.static(LOCAL_UPLOAD_ROOT, {
       index: false,
+      redirect: false,
       dotfiles: 'deny',
       setHeaders: (res) => {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
