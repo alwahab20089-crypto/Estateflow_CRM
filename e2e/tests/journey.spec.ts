@@ -156,7 +156,8 @@ test.describe.serial('EstateFlow self-hosted journey', () => {
 
     expect((await owner.post(`/deals/${dealId}/close-won`, {})).status()).toBe(200);
     const property = await (await owner.get(`/properties/${propertyId}`)).json();
-    expect(property.data.status).toBe('SOLD'); // closing a sale marks the property sold
+
+    expect(property.data.propertyStatus).toBe('SOLD');
   });
 
   test('(UI) creates a task and completes it', async () => {
@@ -213,7 +214,8 @@ test.describe.serial('EstateFlow self-hosted journey', () => {
     const body = await res.json();
 
     expect(KPI(body, 'totalLeads').value).toBe(2); // Ada (UI) and Grace (automation)
-    expect(KPI(body, 'activeProperties').value).toBe(1);
+    // The property was sold when the deal was closed as WON.
+    expect(KPI(body, 'activeProperties').value).toBe(0);
     expect(KPI(body, 'wonDeals').value).toBe(1);
     expect(KPI(body, 'wonDealValue').amounts?.some((a) => a.amount === DEAL_VALUE)).toBe(true);
 
@@ -237,12 +239,22 @@ test.describe.serial('EstateFlow self-hosted journey', () => {
 
     const ctx = await browser.newContext({ baseURL: BASE_URL });
     const p = await ctx.newPage();
+
     await p.goto('/login');
     await p.getByLabel('Email').fill(AGENT_EMAIL);
     await p.getByLabel('Password', { exact: true }).fill(OWNER.password);
+
     await p.getByRole('button', { name: /sign in|log in/i }).click();
+
+    // Wait until the agent has successfully signed in.
+    await expect(p).toHaveURL(/\/app\//);
+
+    // Now navigate to the leads page.
     await p.goto('/app/leads');
+
+    // Verify that the agent cannot see the owner's leads.
     await expect(p.getByText('No leads yet')).toBeVisible();
+
     await ctx.close();
   });
 });
