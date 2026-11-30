@@ -174,6 +174,6 @@ Database backups and uploaded files should be backed up separately.
 
 Do not remove persistent Docker volumes during upgrades.
 
-**Deployment verification status:** Phase 10c deployment instructions are written. Production images have not yet been built and run, so a successful end-to-end production deployment has not yet been verified.
+**Deployment status:** Phase 10c (production Docker packaging) is complete.
 
 See the repository README for development setup and `docs/DEVELOPMENT_ROADMAP.md` for implementation status.

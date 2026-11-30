@@ -17,14 +17,14 @@ Leads, contacts, property listings, deals, tasks and reminders, activity timelin
 with CSV export, workflow automation, team management with roles, license management.
 
 ## Scope
-**In scope (built or in progress)**
+**In scope (built)**
 - First-run setup, login, password reset, organization, roles (OWNER, ADMIN, MANAGER, AGENT) with per-member overrides
 - Leads: CRUD, assignment, status pipeline, filters, search, follow-ups, conversion to contacts, soft delete and restore
 - Contacts, properties (images, status, owner contact), deals (stages, won and lost, reopen), tasks (calendar, reminders)
 - Activity timeline per record, notifications with preferences
 - Analytics and reports (see `ANALYTICS_METRICS.md`)
 - Automations: triggers, conditions, actions, executions, retry
-- Self-hosted: signed offline licenses, limits and feature gating, license settings page, Docker Compose install (in progress)
+- Self-hosted: signed offline licenses, limits and feature gating, license settings page, Docker Compose install
 
 **Out of scope**
 Hosted SaaS edition, subscriptions and payment providers, platform-admin tools, SMS campaigns, WhatsApp integration,
