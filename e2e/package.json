@@ -1,0 +1,17 @@
+{
+  "name": "@estateflow/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser end-to-end tests. Not part of the root workspaces: it has its own lockfile and is only needed for testing.",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "install-browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "mongodb": "^6.12.0",
+    "typescript": "^5.7.0"
+  }
+}

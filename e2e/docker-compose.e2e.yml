@@ -1,0 +1,12 @@
+# Overrides for the throw-away end-to-end stack only. Never used for a real install.
+# Used together with the production file:  docker compose -f docker-compose.yml -f e2e/docker-compose.e2e.yml ...
+services:
+  mongo:
+    ports:
+      # Local only, so the tests can seed a second user. The production file never publishes MongoDB.
+      - "127.0.0.1:27018:27017"
+  api:
+    environment:
+      REMINDER_POLL_INTERVAL_MS: "5000"   # reminders and automations run every 5 s instead of every 60 s
+      AUTH_RATE_LIMIT_MAX: "1000"         # many logins in a few minutes must not trip the limiter
+      LOGIN_FAILURE_LIMIT_MAX: "50"

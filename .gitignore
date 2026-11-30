@@ -13,3 +13,7 @@ coverage/
 mongo-data/
 uploads/
 licensing/license-private.pem
+# End-to-end test output and the throw-away license/secrets it generates
+e2e/.e2e/
+e2e/playwright-report/
+e2e/test-results/

@@ -1,58 +1,67 @@
 # Testing
 
-## Prerequisites
-- Node.js 22 (20 or newer works) and `npm ci` run once at the repository root.
-- Docker, for the MongoDB the API tests need. The tests use transactions, so MongoDB must be a replica set.
+## Test strategy
+
+EstateFlow uses a combination of unit, integration, and end-to-end tests to verify API behavior, frontend components, security controls, and the main user workflows.
+
+- **API tests:** Vitest tests for services, routes, middleware, validation, permissions, licensing, and database behavior.
+- **Web tests:** Vitest and React Testing Library tests for components, pages, hooks, forms, and user interactions.
+- **Database tests:** MongoDB-backed integration tests for persistence, constraints, and multi-tenant isolation.
+- **End-to-end tests:** Playwright tests against a disposable Docker stack to validate the main user journey.
+
+## Running tests
+
+### API
 
 ```bash
-docker compose -f docker/docker-compose.dev.yml up -d
+npm run test:api
 ```
 
-## Commands (run from the repository root)
-| Purpose | Command |
-|---|---|
-| API typecheck | `npm run typecheck:api` |
-| API lint | `npm run lint:api` |
-| Web typecheck | `npm run typecheck:web` |
-| Web lint | `npm run lint:web` |
-| API tests | `npm run test:api` |
-| Web tests | `npm run test:web` |
-| Production builds | `npm run build:api` and `npm run build:web` |
-| Dependency audit | `npm audit --omit=dev --audit-level=high` |
+### Web
 
-Run one API test file: `npm run test -w apps/api -- tests/hardening.test.ts`.
+```bash
+npm run test:web
+```
 
-## How the API tests work
-- They call the real Express app through supertest against a real MongoDB. Nothing in MongoDB is mocked.
-- `apps/api/tests/setup.ts` sets all required environment variables itself, so no `.env` file is needed.
-- The database comes from `MONGODB_TEST_URI` (default `mongodb://127.0.0.1:27017/estateflow_test`). The name must
-  end in `_test` or the run refuses to start. Each Vitest worker gets its own database (`estateflow_w<N>_test`), and
-  every collection is wiped after each test. Never point `MONGODB_TEST_URI` at real data.
-- Most tests run with unlimited license entitlements. `licensing.test.ts` and `export-portability.test.ts` use the
-  real license logic.
-- Speed depends on the database. Against a remote database (every query roughly 120 ms) the full run took about 35
-  minutes. Against a local MongoDB it is much faster.
+### Type checking
 
-## What the tests cover
-**API (17 files):** authentication (register, login, logout, refresh rotation and reuse detection, password reset,
-expired and invalid tokens), role permissions, organization isolation, leads and lead-to-contact conversion,
-contacts, properties and image upload validation, deals and pipeline rules, tasks, reminders and notifications,
-analytics, reports and CSV export (including formula-injection protection), automations and their engine,
-licensing (valid, invalid, tampered, expired, grace period, replacement, deactivation), CSV export without a
-license, and security hardening (cookie flags, operator injection, body limits, static uploads, CSRF, health).
+```bash
+npm run typecheck:api
+npm run typecheck:web
+```
 
-**Web (30 files):** setup flow, leads, contacts, properties, pipeline, tasks, calendar, analytics, reports,
-notifications, automation builder and history, license settings and banner, notification preferences. They cover
-form validation, loading, empty and error states, successful operations, permission-based UI and double-submit
-protection. The API is mocked; no network is used. Asynchronous waits are allowed up to 5 seconds so slow machines
-do not fail on first render.
+### Linting
+
+```bash
+npm run lint
+```
+
+### Coverage
+
+```bash
+npm run test:coverage
+```
+
+## End-to-end tests (browser)
+
+`e2e/` holds Playwright tests that run one ordered journey against a throw-away Docker stack: first-run setup, sign-in, license activation with a generated test key, lead creation and conversion, property, a deal through every pipeline stage, tasks, a reminder notification, an automation, analytics and role checks.
+
+Prerequisites: Docker, Node.js 20+, and free ports 8090 and 27018.
+
+```bash
+cd e2e
+npm install                 # first time only; creates e2e/package-lock.json
+npx playwright install --with-deps chromium
+cd ..
+sh e2e/run.sh
+```
+
+`run.sh` generates its own secrets and license key pair, builds and starts the stack as the Compose project `estateflow-e2e`, runs the tests, and always removes the stack and its volumes. Results are in `e2e/playwright-report` (`npx playwright show-report` from `e2e/`).
+
+Some steps use the HTTP API instead of clicking (they are marked `(API)` in the test names): changing a lead's status, creating a property and a deal, moving a deal through the stages, and creating the automation. A second user for the role check is inserted directly into MongoDB, because the product has no working invitation flow yet.
 
 ## Not covered
-- Browser end-to-end tests (Playwright). They are not written yet.
-- Automated accessibility audits; accessibility is only exercised through role- and label-based queries.
-- Load and performance tests.
-- No coverage threshold is enforced.
 
-## Last recorded results (Nov 28, 2026, maintainer machine)
-API: 17 files, 211 tests passed. Web: 30 files, 170 tests passed. `npm audit --omit=dev`: 0 vulnerabilities.
-Re-run the commands above to refresh these numbers; they are not updated automatically.
+- Visual regression, load testing and automated accessibility audits. End-to-end tests cover the main journey only.
+- External integrations requiring third-party credentials or services.
+- Production infrastructure, deployment environments, and real-world customer data.
